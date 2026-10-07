@@ -68,10 +68,14 @@ export function DataTable({
   rows,
   columns,
   onSelect,
+  emptyTitle = "No records found",
+  emptyDescription = "Try another search or create your first record.",
 }: {
   rows: Row[];
   columns: [string, string][];
   onSelect?: (row: Row) => void;
+  emptyTitle?: string;
+  emptyDescription?: string;
 }) {
   return (
     <div className="data-scroll">
@@ -122,8 +126,8 @@ export function DataTable({
       {rows.length === 0 && (
         <div className="records-empty">
           <Search size={25} />
-          <h3>No records found</h3>
-          <p>Try another search or create your first record.</p>
+          <h3>{emptyTitle}</h3>
+          <p>{emptyDescription}</p>
         </div>
       )}
     </div>

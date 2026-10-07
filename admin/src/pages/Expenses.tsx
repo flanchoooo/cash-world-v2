@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, Search } from "lucide-react";
+import { CalendarDays, FileChartColumn, Plus, Search } from "lucide-react";
 import { DataTable, Details } from "../components/Operations";
 import { Dialog } from "../components/Dialog";
 import { api, apiBlob } from "../lib/session";
@@ -12,6 +12,8 @@ type Catalog = { currencies: { code: string; name: string }[] };
 type Setting = { id: string; name: string; status: "ACTIVE" | "INACTIVE" };
 type Upload = { fileName: string; contentType: string; data: string };
 type Attachment = { id: string; fileName: string; contentType: string; fileSize: number; createdAt: string };
+type MonthlyTotal = Row & { month: string; currency: string; expenseCount: number; totalAmount: number };
+type MonthlyReport = { year: number; totals: MonthlyTotal[] };
 
 function today() {
   const date = new Date();
@@ -39,6 +41,7 @@ export function Expenses() {
   const [showForm, setShowForm] = useState(false);
   const [error, setError] = useState("");
   const [selected, setSelected] = useState<Expense | null>(null);
+  const [reportYear, setReportYear] = useState(() => new Date().getFullYear());
   const list = useQuery({
     queryKey: ["expenses", search],
     queryFn: () => api<Page>(`/api/admin/expenses?${new URLSearchParams({ search })}`),
@@ -64,11 +67,18 @@ export function Expenses() {
     queryFn: () => api<Attachment[]>(`/api/admin/expenses/${selected!.id}/attachments`),
     enabled: !!selected,
   });
+  const monthlyReport = useQuery({
+    queryKey: ["expense-report", "monthly", reportYear],
+    queryFn: () => api<MonthlyReport>(`/api/admin/expenses/reports/monthly?year=${reportYear}`),
+  });
   const save = useMutation({
     mutationFn: (body: Record<string, unknown>) =>
       api<Expense>("/api/admin/expenses", { method: "POST", body: JSON.stringify(body) }),
     onSuccess: async () => {
-      await client.invalidateQueries({ queryKey: ["expenses"] });
+      await Promise.all([
+        client.invalidateQueries({ queryKey: ["expenses"] }),
+        client.invalidateQueries({ queryKey: ["expense-report"] }),
+      ]);
       setShowForm(false);
     },
     onError: (cause) => setError(cause instanceof Error ? cause.message : "Expense could not be recorded."),
@@ -135,6 +145,51 @@ export function Expenses() {
           <div className="page-actions"><button className="button primary" disabled={save.isPending || !catalog.data?.currencies.length || !categories.data?.length || !employees.data?.length}>{save.isPending ? "Saving…" : "Save expense"}</button><button className="button secondary" type="button" onClick={() => setShowForm(false)}>Cancel</button></div>
         </form>
       )}
+      <section className="report-panel expense-report-panel">
+        <div className="report-toolbar">
+          <div className="report-title">
+            <span className="report-title-icon"><FileChartColumn size={21} /></span>
+            <div>
+              <span>EXPENSE REPORT</span>
+              <h2>Monthly totals by currency</h2>
+            </div>
+          </div>
+          <div className="report-filters">
+            <label>
+              <span>Reporting year</span>
+              <div className="report-date-input">
+                <CalendarDays size={16} />
+                <input
+                  aria-label="Expense reporting year"
+                  type="number"
+                  min="2000"
+                  max="9999"
+                  value={reportYear}
+                  onChange={(event) => setReportYear(Number(event.target.value))}
+                />
+              </div>
+            </label>
+          </div>
+        </div>
+        {monthlyReport.data && (
+          <div className="report-period-summary">
+            <span>{monthlyReport.data.totals.length} monthly currency total{monthlyReport.data.totals.length === 1 ? "" : "s"}</span>
+            <span>January–December {monthlyReport.data.year}</span>
+          </div>
+        )}
+        {monthlyReport.isError ? (
+          <p className="operation-error" role="alert">The monthly expense report could not be loaded.</p>
+        ) : monthlyReport.isLoading ? (
+          <div className="report-loading">Loading monthly totals…</div>
+        ) : (
+          <DataTable
+            rows={monthlyReport.data?.totals ?? []}
+            columns={[["month", "Month"], ["currency", "Currency"], ["expenseCount", "Expenses"], ["totalAmount", "Total amount"]]}
+            emptyTitle="No expenses for this year"
+            emptyDescription="Monthly currency totals will appear after an expense is recorded for the selected year."
+          />
+        )}
+      </section>
       <div className="records-toolbar">
         <label className="filter-select"><Search size={16} /><input aria-label="Search expenses" placeholder="Search expenses" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
         <span>{list.data?.total ?? 0} expenses</span>

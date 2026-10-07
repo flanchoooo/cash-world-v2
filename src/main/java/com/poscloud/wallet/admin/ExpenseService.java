@@ -14,6 +14,7 @@ import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -24,6 +25,8 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 @Transactional
 public class ExpenseService {
+  private static final ZoneId REPORT_ZONE = ZoneId.of("Africa/Harare");
+
   private final JdbcTemplate jdbc;
   private final AccessService access;
   private final AuditService audit;
@@ -76,6 +79,11 @@ public class ExpenseService {
 
   public record Page(List<View> items, long total, int page, int size) {}
 
+  public record MonthlyTotal(
+      String month, String currency, long expenseCount, BigDecimal totalAmount) {}
+
+  public record MonthlyReport(int year, List<MonthlyTotal> totals) {}
+
   private void authorize() {
     access.requireStaff();
     access.requirePermission(Permission.EXPENSES_MANAGE);
@@ -121,6 +129,40 @@ public class ExpenseService {
     args.add(size); args.add(page * size);
     var rows = jdbc.queryForList(SELECT + where + " order by e.expense_date desc,e.created_at desc limit ? offset ?", args.toArray());
     return new Page(rows.stream().map(this::map).toList(), total, page, size);
+  }
+
+  @Transactional(readOnly = true)
+  public MonthlyReport monthlyReport(Integer requestedYear) {
+    authorize();
+    int year = requestedYear == null ? LocalDate.now(REPORT_ZONE).getYear() : requestedYear;
+    ApiException.require(year >= 2000 && year <= 9999, "INVALID_REPORT_YEAR");
+    LocalDate from = LocalDate.of(year, 1, 1);
+    LocalDate to = from.plusYears(1);
+    var totals =
+        jdbc.queryForList(
+                """
+                select month(e.expense_date) expense_month,
+                       e.currency_code currency,
+                       count(*) expense_count,
+                       sum(e.amount) total_amount
+                from business_expenses e
+                where e.expense_date>=? and e.expense_date<?
+                group by month(e.expense_date),e.currency_code
+                order by expense_month,e.currency_code
+                """,
+                from,
+                to)
+            .stream()
+            .map(
+                row ->
+                    new MonthlyTotal(
+                        "%04d-%02d".formatted(
+                            year, ((Number) row.get("expense_month")).intValue()),
+                        row.get("currency").toString(),
+                        ((Number) row.get("expense_count")).longValue(),
+                        (BigDecimal) row.get("total_amount")))
+            .toList();
+    return new MonthlyReport(year, totals);
   }
 
   @Transactional(readOnly = true)

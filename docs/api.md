@@ -78,6 +78,10 @@ All endpoints require a bearer token except login, refresh, health and developme
 | POST | `/api/wallets/send-money` |
 | GET | `/api/wallets/{number}/transactions` |
 | GET | `/api/wallets/{number}/statement` |
+| GET | `/api/admin/expenses` |
+| POST | `/api/admin/expenses` |
+| GET | `/api/admin/expenses/{id}` |
+| GET | `/api/admin/expenses/reports/monthly?year={year}` |
 
 ## Request examples
 

@@ -22,6 +22,12 @@ public class ExpenseController {
     return service.list(search, status, page, size);
   }
 
+  @GetMapping("/reports/monthly")
+  public ExpenseService.MonthlyReport monthlyReport(
+      @RequestParam(required = false) Integer year) {
+    return service.monthlyReport(year);
+  }
+
   @PostMapping
   public ExpenseService.View create(@Valid @RequestBody ExpenseService.Request request) {
     return service.create(request);

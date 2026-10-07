@@ -2449,6 +2449,13 @@ dd {
   margin: 0 0 16px;
   font-size: 17px;
 }
+.expense-report-panel {
+  margin: 16px 0 20px;
+}
+.expense-report-panel .report-date-input input {
+  width: 84px;
+  background: transparent;
+}
 .expense-fields {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   max-height: none;
