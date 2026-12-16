@@ -4,7 +4,7 @@ spring:
   application:
     name: poscloud-wallet
   datasource:
-    url: ${DB_URL:jdbc:mysql://54.36.182.209:3306/cash_world_v2?connectionTimeZone=UTC}
+    url: ${DB_URL:jdbc:mysql://54.36.182.209:3306/imali_go?connectionTimeZone=UTC}
     username: ${DB_USER:developer}
     password: ${DB_PASSWORD:ch@ng3itDev}
   jpa:

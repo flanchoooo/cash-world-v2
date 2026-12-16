@@ -51,7 +51,7 @@ function Gate({ children }: { children: React.ReactNode }) {
   if (state.phase === "loading" || state.phase === "unavailable")
     return (
       <div className="boot-screen">
-        <Brand large />
+        <Brand large light />
         <div className="boot-card">
           {state.phase === "loading" ? (
             <>
@@ -196,7 +196,7 @@ function Shell({ session }: { session: Session }) {
         aria-label="Main navigation"
       >
         <div className="sidebar-brand">
-          <Brand />
+          <Brand light />
           <button
             className="mobile-close icon-button"
             aria-label="Close navigation"
@@ -206,9 +206,9 @@ function Shell({ session }: { session: Session }) {
           </button>
         </div>
         <div className="workspace-switch">
-          <span className="workspace-avatar">C</span>
+          <img className="workspace-avatar" src="/favicon.svg" alt="" />
           <div>
-            <strong>Cashword workspace</strong>
+            <strong>Imali Go workspace</strong>
             <small>Administration</small>
           </div>
           <ShieldCheck size={16} />
@@ -279,7 +279,7 @@ function Shell({ session }: { session: Session }) {
             </button>
             <span className="topbar-title">Administration</span>
             <span className="mobile-header-title">
-              <small>Cashword</small>
+              <small>Imali Go</small>
               <strong>{active?.name ?? "Workspace"}</strong>
             </span>
             <span className="topbar-divider" />
@@ -403,7 +403,7 @@ function Shell({ session }: { session: Session }) {
           </button>
         </nav>
         <footer className="app-footer">
-          <span>© {new Date().getFullYear()} Cashword</span>
+          <span>© {new Date().getFullYear()} Imali Go</span>
           <span>
             <ShieldCheck size={12} /> Access controlled · Administration v1.0
           </span>
@@ -463,7 +463,7 @@ function Shell({ session }: { session: Session }) {
       </Dialog>
       <Dialog
         open={logout}
-        title="Sign out of Cashword?"
+        title="Sign out of Imali Go?"
         onClose={() => setLogout(false)}
         busy={busy}
       >

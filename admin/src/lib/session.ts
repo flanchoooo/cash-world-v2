@@ -148,7 +148,7 @@ async function browserPost(action: string, body?: unknown) {
     throw new ApiError(
       0,
       "CONNECTION_ERROR",
-      "We could not reach Cashword. Check your connection and try again.",
+      "We could not reach Imali Go. Check your connection and try again.",
     );
   }
   return responseData(response);
@@ -254,7 +254,7 @@ export async function api<T>(
       throw new ApiError(
         0,
         "CONNECTION_ERROR",
-        "We could not reach Cashword. Please try again shortly.",
+        "We could not reach Imali Go. Please try again shortly.",
       );
     }
   };
@@ -285,7 +285,7 @@ export async function apiBlob(path: string): Promise<Blob> {
       throw new ApiError(
         0,
         "CONNECTION_ERROR",
-        "We could not reach Cashword. Please try again shortly.",
+        "We could not reach Imali Go. Please try again shortly.",
       );
     }
   };

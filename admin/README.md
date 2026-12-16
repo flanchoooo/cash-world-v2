@@ -1,4 +1,4 @@
-# Cashword administration
+# Imali Go administration
 
 React + TypeScript + Vite, Tailwind CSS, React Router, TanStack Query, React Hook Form and Zod. A responsive core banking administration workspace integrated with the Spring Boot backend.
 

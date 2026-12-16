@@ -41,20 +41,21 @@ export function Login() {
   return (
     <div className="login-page">
       <aside className="login-story">
-        <Brand large />
+        <Brand large light />
         <div className="story-copy">
           <span className="eyebrow">ADMINISTRATION</span>
-          <h1>Business operations</h1>
+          <h1>
+            Business <span>operations</span>
+          </h1>
         </div>
         <div className="story-footer">
           <ShieldCheck size={18} />
           <span>Secure administrator sign-in</span>
-          <span className="edition">CASHWORD / 01</span>
         </div>
       </aside>
       <main className="login-main">
         <div className="login-top">
-          <span>Cashword Administration</span>
+          <Brand />
           <span className="badge neutral">
             <LockKeyhole size={12} /> Restricted access
           </span>
@@ -63,7 +64,6 @@ export function Login() {
           <div className="login-symbol">
             <LockKeyhole size={24} />
           </div>
-          <span className="eyebrow aqua">SIGN IN</span>
           <h2>Administrator sign-in</h2>
           <form
             onSubmit={handleSubmit(async (values) => {
@@ -141,7 +141,7 @@ export function Login() {
           </form>
         </div>
         <footer className="login-bottom">
-          <span>© {new Date().getFullYear()} Cashword</span>
+          <span>© {new Date().getFullYear()} Imali Go</span>
         </footer>
       </main>
     </div>

@@ -1,10 +1,9 @@
-export function Brand({ large = false }: { large?: boolean }) {
+export function Brand({ large = false, light = false }) {
   return (
-    <div className={`brand ${large ? "brand-large" : ""}`}>
-      <img src="/favicon.svg" alt="" />
-      <div>
-        cashword<span>ADMINISTRATION</span>
-      </div>
-    </div>
+    <span
+      className={`brand${large ? " brand-large" : ""}${light ? " brand-light" : ""}`}
+    >
+      <img src="/imali-go.png" width="2172" height="724" alt="Imali Go" />
+    </span>
   );
 }

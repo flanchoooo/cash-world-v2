@@ -1,1 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#07506f"/><path d="M29 14.5A11 11 0 1 0 29 25.5L25.2 22.7a6.3 6.3 0 1 1 0-5.4z" fill="#42d9f5"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <circle cx="24" cy="24" r="24" fill="#ffc000"/>
+  <path fill="#252525" id="arrow" d="M11 14h18v-3.5a1.4 1.4 0 0 1 2.4-1L38 16a1.4 1.4 0 0 1 0 2l-6.6 6.5a1.4 1.4 0 0 1-2.4-1V20H11a1.5 1.5 0 0 1-1.5-1.5v-3A1.5 1.5 0 0 1 11 14Z"/>
+  <use href="#arrow" transform="rotate(180 24 24)"/>
+</svg>
