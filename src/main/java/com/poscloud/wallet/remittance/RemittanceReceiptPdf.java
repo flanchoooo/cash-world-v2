@@ -18,7 +18,7 @@ final class RemittanceReceiptPdf {
     var content = new StringBuilder();
     content.append("1 1 1 rg 0 0 595 842 re f\n");
     content.append("0.09 0.31 0.25 rg 0 690 595 152 re f\n");
-    content.append("1 1 1 rg BT /F2 24 Tf 48 790 Td (POSCLOUD) Tj ET\n");
+    content.append("1 1 1 rg BT /F2 24 Tf 48 790 Td (Imali Go) Tj ET\n");
     content.append("0.78 0.90 0.85 rg BT /F1 10 Tf 48 770 Td (REMITTANCE RECEIPT) Tj ET\n");
     content.append("1 1 1 rg BT /F2 16 Tf 48 727 Td (Transaction confirmed) Tj ET\n");
     content.append("0.96 0.98 0.97 rg 36 568 523 92 re f\n");
@@ -40,12 +40,12 @@ final class RemittanceReceiptPdf {
     y = row(
         content,
         y,
-        "Amount sent",
+        "Amount before FX",
         sourceCurrency + " " + remittance.getSendAmount().toPlainString());
     y = row(
         content,
         y,
-        "Fee",
+        "Charges",
         sourceCurrency + " " + remittance.getFeeAmount().toPlainString());
     y = row(
         content,
@@ -57,7 +57,7 @@ final class RemittanceReceiptPdf {
     y = row(
         content,
         y,
-        "Fee equivalent",
+        "Charges equivalent",
         destinationCurrency + " " + remittance.getDestinationFeeAmount().toPlainString());
     y = row(content, y, "Exchange rate", remittance.getExchangeRate().toPlainString());
     y = row(content, y, "Reason", remittance.getReasonForSending());

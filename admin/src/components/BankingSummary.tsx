@@ -7,34 +7,34 @@ export function BankingSummary() {
     queryKey: ["dashboard"],
     queryFn: () =>
       api<{
-        customers: number;
-        wallets: number;
-        transactions: number;
         pendingRemittances: number;
-        balances: Row[];
+        remittanceTotals: Row[];
       }>("/api/admin/workspace/dashboard"),
     refetchInterval: 60000,
   });
   if (q.isPending)
     return (
       <section className="records-panel records-empty">
-        Loading operational totals…
+        Loading remittance totals…
       </section>
     );
   if (q.isError)
     return (
       <p role="alert" className="operation-error">
-        Operational totals unavailable.{" "}
+        Remittance totals unavailable.{" "}
         <button onClick={() => void q.refetch()}>Retry</button>
       </p>
     );
+  const totals = q.data.remittanceTotals ?? [];
+  const sum = (key: string) =>
+    totals.reduce((n, row) => n + Number(row[key]), 0);
   return (
     <section className="records-panel dashboard-panel">
       <div className="banking-metrics">
         {[
-          ["Customers", q.data.customers],
-          ["Wallets", q.data.wallets],
-          ["Transaction requests", q.data.transactions],
+          ["Remittances", sum("orders")],
+          ["Paid out", sum("paid")],
+          ["Collection currencies", totals.length],
           ["Awaiting payout", q.data.pendingRemittances],
         ].map(([label, value]) => (
           <section key={label}>
@@ -44,19 +44,16 @@ export function BankingSummary() {
         ))}
       </div>
       <div className="records-section-heading">
-        <h2>Customer balances by wallet type and currency</h2>
-        <p>
-          Current customer wallet balances. System and settlement accounts are
-          excluded.
-        </p>
+        <h2>Collections by currency</h2>
       </div>
       <DataTable
-        rows={q.data.balances}
+        rows={totals}
         columns={[
-          ["walletType", "Wallet type"],
           ["currency", "Currency"],
-          ["walletCount", "Customer wallets"],
-          ["balance", "Balance"],
+          ["orders", "Remittances"],
+          ["collected", "Total collected"],
+          ["charges", "Charges"],
+          ["principal", "Amount before FX"],
         ]}
       />
     </section>

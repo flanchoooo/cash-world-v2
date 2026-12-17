@@ -5,7 +5,6 @@ import com.poscloud.wallet.common.Types.Permission;
 import com.poscloud.wallet.common.ApiException;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
-import java.sql.Timestamp;
 import java.time.*;
 import java.time.temporal.TemporalAdjusters;
 import java.util.*;
@@ -31,7 +30,8 @@ public class RemittanceReportService {
   public enum PeriodType {
     DAY,
     WEEK,
-    MONTH
+    MONTH,
+    RANGE
   }
 
   public enum ExportFormat {
@@ -56,11 +56,21 @@ public class RemittanceReportService {
   private final JdbcTemplate jdbc;
   private final AccessService access;
 
-  public Report report(ReportType type, PeriodType period, LocalDate anchor) {
+  public Report report(ReportType type, PeriodType period, LocalDate anchor, LocalDate startDate, LocalDate endDate) {
     access.requireStaff();
     access.requirePermission(Permission.REMITTANCE_REPORTS_VIEW);
     var selectedDate = anchor == null ? LocalDate.now(REPORT_ZONE) : anchor;
-    var range = range(period, selectedDate);
+    Range range;
+    if (startDate != null || endDate != null || period == PeriodType.RANGE) {
+      ApiException.require(startDate != null && endDate != null && !endDate.isBefore(startDate)
+          && startDate.getYear() >= 1000 && endDate.getYear() <= 9999, "INVALID_REPORT_PERIOD");
+      period = PeriodType.RANGE;
+      selectedDate = startDate;
+      range = new Range(startDate.atStartOfDay(REPORT_ZONE).toInstant(),
+          endDate.plusDays(1).atStartOfDay(REPORT_ZONE).toInstant());
+    } else {
+      range = range(period, selectedDate);
+    }
     var columns = columns(type);
     var rows = rows(type, range.from(), range.to());
     return new Report(
@@ -75,9 +85,10 @@ public class RemittanceReportService {
   }
 
   public Export export(
-      ReportType type, PeriodType period, LocalDate anchor, ExportFormat format) {
-    var report = report(type, period, anchor);
-    var base = type.name().toLowerCase(Locale.ROOT).replace('_', '-') + "-" + report.anchor();
+      ReportType type, PeriodType period, LocalDate anchor, LocalDate startDate, LocalDate endDate, ExportFormat format) {
+    var report = report(type, period, anchor, startDate, endDate);
+    var base = type.name().toLowerCase(Locale.ROOT).replace('_', '-') + "-" + report.anchor()
+        + (endDate == null ? "" : "-to-" + endDate);
     if (format == ExportFormat.CSV)
       return new Export(
           base + ".csv", "text/csv;charset=UTF-8", csv(report).getBytes(StandardCharsets.UTF_8));
@@ -85,13 +96,14 @@ public class RemittanceReportService {
   }
 
   private List<Map<String, Object>> rows(ReportType type, Instant from, Instant to) {
-    var start = Timestamp.from(from);
-    var end = Timestamp.from(to);
+    // MySQL DATETIME columns contain UTC wall times, independent of the JVM time zone.
+    var start = LocalDateTime.ofInstant(from, ZoneOffset.UTC);
+    var end = LocalDateTime.ofInstant(to, ZoneOffset.UTC);
     return switch (type) {
       case RBZ ->
           jdbc.queryForList(
               """
-              select r.created_at orderDate,
+              select date_format(convert_tz(r.created_at,'+00:00','+02:00'),'%Y-%m-%d %H:%i:%s') orderDate,
                      r.remittance_reference remittanceReference,
                      r.sender_name senderName,
                      r.sender_mobile senderMobile,
@@ -211,7 +223,7 @@ public class RemittanceReportService {
     return switch (type) {
       case RBZ ->
           List.of(
-              c("orderDate", "Order date"),
+              c("orderDate", "Order date (Harare)"),
               c("remittanceReference", "Reference"),
               c("senderName", "Sender name"),
               c("senderMobile", "Sender mobile"),
@@ -220,8 +232,8 @@ public class RemittanceReportService {
               c("recipientMobile", "Recipient mobile"),
               c("recipientNationalId", "Recipient national ID"),
               c("senderCurrency", "Sender currency"),
-              c("senderAmount", "Sender amount"),
-              c("feeAmount", "Fee"),
+              c("senderAmount", "Amount before FX"),
+              c("feeAmount", "Charges"),
               c("totalCollected", "Total collected"),
               c("recipientCurrency", "Recipient currency"),
               c("exchangeRate", "Exchange rate"),
@@ -233,7 +245,7 @@ public class RemittanceReportService {
           List.of(
               c("currency", "Currency"),
               c("orderCount", "Orders"),
-              c("sendMoneyTotal", "Send money total"),
+              c("sendMoneyTotal", "Total before FX"),
               c("incomeGenerated", "Income generated"),
               c("totalCollected", "Total collected"));
       case PENDING_CASHOUT_BY_CURRENCY ->
@@ -251,7 +263,7 @@ public class RemittanceReportService {
               c("teller", "Teller"),
               c("currency", "Currency"),
               c("cashOutTotal", "Cash-out total"),
-              c("sendMoneyTotal", "Send money total"));
+              c("sendMoneyTotal", "Total before FX"));
     };
   }
 
@@ -275,12 +287,14 @@ public class RemittanceReportService {
     ApiException.require(period != null, "INVALID_REPORT_PERIOD");
     LocalDate start =
         switch (period) {
+          case RANGE -> throw new ApiException("INVALID_REPORT_PERIOD");
           case DAY -> anchor;
           case WEEK -> anchor.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
           case MONTH -> anchor.withDayOfMonth(1);
         };
     LocalDate end =
         switch (period) {
+          case RANGE -> throw new ApiException("INVALID_REPORT_PERIOD");
           case DAY -> start.plusDays(1);
           case WEEK -> start.plusWeeks(1);
           case MONTH -> start.plusMonths(1);

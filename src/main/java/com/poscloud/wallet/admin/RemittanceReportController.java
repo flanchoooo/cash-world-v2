@@ -15,17 +15,21 @@ public class RemittanceReportController {
   public RemittanceReportService.Report report(
       @RequestParam RemittanceReportService.ReportType type,
       @RequestParam(defaultValue = "DAY") RemittanceReportService.PeriodType period,
+      @RequestParam(required = false) LocalDate startDate,
+      @RequestParam(required = false) LocalDate endDate,
       @RequestParam(required = false) LocalDate anchor) {
-    return reports.report(type, period, anchor);
+    return reports.report(type, period, anchor, startDate, endDate);
   }
 
   @GetMapping("/export")
   public ResponseEntity<byte[]> export(
       @RequestParam RemittanceReportService.ReportType type,
       @RequestParam(defaultValue = "DAY") RemittanceReportService.PeriodType period,
+      @RequestParam(required = false) LocalDate startDate,
+      @RequestParam(required = false) LocalDate endDate,
       @RequestParam(required = false) LocalDate anchor,
       @RequestParam RemittanceReportService.ExportFormat format) {
-    var export = reports.export(type, period, anchor, format);
+    var export = reports.export(type, period, anchor, startDate, endDate, format);
     return ResponseEntity.ok()
         .contentType(MediaType.parseMediaType(export.contentType()))
         .header(

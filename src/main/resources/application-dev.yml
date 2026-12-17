@@ -5,9 +5,9 @@ spring:
     enabled: true
     locations: classpath:db/migration,classpath:db/dev
 wallet:
-  public-base-url: ${PUBLIC_BASE_URL:http://localhost:8011}
+  public-base-url: ${PUBLIC_BASE_URL:http://localhost:8881}
   browser:
-    allowed-origin: ${ADMIN_ORIGIN:http://localhost:5173}
+    allowed-origin: ${ADMIN_ORIGIN:http://localhost:8883}
     secure-cookie: false
   jwt-secret: ${JWT_SECRET:development-only-secret-at-least-32-bytes-change-me}
   mock-provider-enabled: true

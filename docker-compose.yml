@@ -2,11 +2,11 @@ services:
   backend:
     build: .
     environment:
-      ADMIN_ORIGIN: http://54.36.182.209:8089,https://0ff2-74-244-197-131.ngrok-free.app
+      ADMIN_ORIGIN: http://54.36.182.209:8883,https://0ff2-74-244-197-131.ngrok-free.app
     ports:
-      - "${APP_PORT:-8011}:8011"
+      - "${APP_PORT:-8881}:8881"
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8011/actuator/health"]
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8881/actuator/health"]
       interval: 5s
       timeout: 3s
       retries: 30
@@ -15,7 +15,7 @@ services:
   frontend:
     build: ./admin
     ports:
-      - "${ADMIN_PORT:-8089}:8080"
+      - "${ADMIN_PORT:-8883}:8080"
     depends_on:
       backend:
         condition: service_healthy

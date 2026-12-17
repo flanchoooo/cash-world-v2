@@ -19,14 +19,23 @@ import {
   Copy,
 } from "lucide-react";
 
+const remittanceLabels: Record<string, string> = {
+  sendAmount: "Amount before FX",
+  feeAmount: "Charges",
+  destinationFeeAmount: "Charges equivalent",
+  convertedFeeAmount: "Charges equivalent",
+  feeOverridden: "Manual charges",
+};
+
 export function Details({ row }: { row: Row }) {
+  const labels = row.remittanceReference ? remittanceLabels : undefined;
   return (
     <dl className="record-details">
       {Object.entries(row)
         .filter(([k]) => k !== "entries" && k !== "transactions")
         .map(([k, v]) => (
           <div key={k}>
-            <dt>{k.replace(/([A-Z])/g, " $1")}</dt>
+            <dt>{labels?.[k] ?? k.replace(/([A-Z])/g, " $1")}</dt>
             <dd>
               {typeof v === "object" && v !== null ? (
                 <pre>{JSON.stringify(v, null, 2)}</pre>
@@ -606,19 +615,17 @@ export function ActionDialog({
               {quote && (
                 <section className="fee-calculation-card">
                   <div>
-                    <span>Money to send</span>
+                    <span>Total to collect</span>
                     <strong>
                       {String(
                         quote.senderCurrency ?? body.sourceCurrency ?? "",
                       )}{" "}
-                      {display(quote.sendAmount ?? body.amount)}
+                      {display(quote.totalToCollect)}
                     </strong>
                   </div>
-                  <b aria-hidden="true">+</b>
+                  <b aria-hidden="true">−</b>
                   <div>
-                    <span>
-                      {quote.feeOverridden ? "Override fee" : "Calculated fee"}
-                    </span>
+                    <span>Charges</span>
                     <strong>
                       {String(
                         quote.senderCurrency ?? body.sourceCurrency ?? "",
@@ -632,20 +639,25 @@ export function ActionDialog({
                   </div>
                   <b aria-hidden="true">=</b>
                   <div className="fee-total">
-                    <span>Total to collect</span>
+                    <span>Amount before FX</span>
                     <strong>
                       {String(
                         quote.senderCurrency ?? body.sourceCurrency ?? "",
                       )}{" "}
-                      {display(quote.totalToCollect)}
+                      {display(quote.sendAmount)}
                     </strong>
+                    <small>
+                      Recipient receives {String(quote.destinationCurrency)}{" "}
+                      {display(quote.recipientReceives)}
+                    </small>
                   </div>
                 </section>
               )}
               {action.financial && (
                 <p className="confirmation-notice">
-                  Confirming creates the transaction and posts the calculated
-                  fee.
+                  {quote
+                    ? "Confirming records the remittance and deducts the charges shown above."
+                    : "Confirming creates the transaction and posts the calculated fee."}
                 </p>
               )}
             </div>

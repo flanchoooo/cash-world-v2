@@ -4,7 +4,7 @@ React + TypeScript + Vite, Tailwind CSS, React Router, TanStack Query, React Hoo
 
 ## Run locally
 
-Use Node 22.12+ and the updated Java 17 backend. Vite runs at **http://localhost:5173**, with `/api` proxied to **http://127.0.0.1:8011**. An HTTPS tunnel to Vite can use the same relative `/api` URLs.
+Use Node 22.12+ and the updated Java 17 backend. Vite runs at **http://localhost:8883**, with `/api` proxied to **http://127.0.0.1:8881**. An HTTPS tunnel to Vite can use the same relative `/api` URLs.
 
 ```sh
 cd admin
@@ -52,7 +52,7 @@ All balance movements continue through LedgerService. Reversal creates compensat
 
 ## Deployment
 
-From the repository root, run `docker compose up --build`. It starts the Spring backend and React frontend using `application-dev.yml`; no Spring variables are needed in `.env`. Open **http://localhost:8089**. The backend listens on **http://localhost:8011**. Optional `.env` values only change host ports. When running Vite outside Compose, `BACKEND_URL` defaults to `http://127.0.0.1:8011`.
+From the repository root, run `docker compose up --build`. It starts the Spring backend and React frontend using `application-dev.yml`; no Spring variables are needed in `.env`. Open **http://localhost:8883**. The backend listens on **http://localhost:8881**. Optional `.env` values only change host ports. When running Vite outside Compose, `BACKEND_URL` defaults to `http://127.0.0.1:8881`.
 
 This repository has one Compose file: `docker-compose.yml`. It runs the Spring backend and React frontend; the backend uses its configured database. Nginx serves the frontend and proxies `/api` to the backend, preserving the browser Origin, cookies and authorization headers. Production hosting needs a separate deployment environment, HTTPS domain, database and secrets.
 

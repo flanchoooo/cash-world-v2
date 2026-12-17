@@ -172,6 +172,7 @@ public class AdministrationService {
       long wallets,
       long transactions,
       long pendingRemittances,
+      List<Map<String, Object>> remittanceTotals,
       List<Map<String, Object>> balances,
       boolean mockProvider) {}
 
@@ -208,7 +209,20 @@ public class AdministrationService {
                 + (corp ? " and sender_customer_id=?" : ""),
             Long.class,
             args);
-    return new Dashboard(cc, wc, tc, rc, balances, mockProvider);
+    var totals =
+        jdbc.queryForList(
+            """
+            select c.code currency, count(*) orders,
+                   sum(case when r.status='PAID' then 1 else 0 end) paid,
+                   sum(r.send_amount+r.fee_amount) collected,
+                   sum(r.fee_amount) charges, sum(r.send_amount) principal
+            from remittances r join currencies c on c.id=r.source_currency_id
+            where r.status not in ('FAILED','REVERSED')
+            """
+                + (corp ? " and r.sender_customer_id=?" : "")
+                + " group by c.code order by c.code",
+            args);
+    return new Dashboard(cc, wc, tc, rc, totals, balances, mockProvider);
   }
 
   public record Catalog(

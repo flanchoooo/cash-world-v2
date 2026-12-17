@@ -40,10 +40,10 @@ final class RemittanceReportPdf {
     var content = new StringBuilder();
     content.append("1 1 1 rg 0 0 842 595 re f\n");
     content.append("0.07 0.24 0.22 rg 0 500 842 95 re f\n");
-    headerText(content, true, 20, 38, 555, "POSCLOUD");
+    headerText(content, true, 20, 38, 555, "Imali Go");
     headerText(content, true, 15, 38, 528, report.title());
     var from = DATE_TIME.format(report.from().atZone(ZONE));
-    var to = DATE_TIME.format(report.to().atZone(ZONE));
+    var to = DATE_TIME.format(report.to().minusSeconds(1).atZone(ZONE));
     headerText(content, false, 9, 565, 555, report.period() + "  " + from + " - " + to);
     headerText(content, false, 9, 697, 528, "Page " + page + " of " + totalPages);
 

@@ -5,7 +5,7 @@ import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
-  const backendUrl = env.BACKEND_URL || "http://127.0.0.1:8011";
+  const backendUrl = env.BACKEND_URL || "http://127.0.0.1:8881";
   const debugProxy =
     env.PROXY_DEBUG === "1" ||
     (mode === "development" && env.PROXY_DEBUG !== "0");
@@ -92,7 +92,7 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react(), tailwindcss()],
     server: {
-      port: 5173,
+      port: 8883,
       strictPort: true,
       allowedHosts: true,
       proxy: {
@@ -101,7 +101,7 @@ export default defineConfig(({ mode }) => {
       },
     },
     preview: {
-      port: 5173,
+      port: 8883,
       strictPort: true,
       allowedHosts: true,
       proxy: {

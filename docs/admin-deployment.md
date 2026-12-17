@@ -8,7 +8,7 @@ The package consists of the Spring Boot backend and React build served by Nginx.
 APP_PORT=18080 docker compose up --build -d
 ```
 
-Open `http://localhost:8089` for the admin app or `http://localhost:18080` for the backend API with the port override above. Without the override, the API is at `http://localhost:8011`. This deployment uses the dev profile, seeded configuration and mock biller. The Compose frontend proxies `/api` to the backend service, keeping browser requests same-origin and avoiding CORS configuration. When running Vite outside Compose, its default proxy target is `http://51.222.205.225:8011`; override `BACKEND_URL` to use a different backend. Compose uses the frontend origin `http://localhost:8089`.
+Open `http://localhost:8883` for the admin app or `http://localhost:18080` for the backend API with the port override above. Without the override, the API is at `http://localhost:8881`. This deployment uses the dev profile, seeded configuration and mock biller. The Compose frontend proxies `/api` to the backend service, keeping browser requests same-origin and avoiding CORS configuration. When running Vite outside Compose, its default proxy target is `http://127.0.0.1:8881`; override `BACKEND_URL` to use a different backend. Compose uses the frontend origin `http://localhost:8883`.
 
 ## Production deployment
 

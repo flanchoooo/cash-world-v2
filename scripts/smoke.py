@@ -6,7 +6,7 @@ import urllib.request
 import uuid
 from decimal import Decimal
 
-base = os.environ.get('BASE_URL', 'http://localhost:8080')
+base = os.environ.get('BASE_URL', 'http://localhost:8881')
 token = None
 
 

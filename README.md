@@ -12,11 +12,11 @@ Prerequisites: Docker with Compose and access to an existing MySQL database; Jav
 docker compose up --build -d
 ```
 
-The frontend listens on port `8089`; the backend API listens on port `8011`. Browser login accepts requests from the same frontend address, including HTTPS addresses behind a proxy. Swagger UI is at [localhost:8011/swagger-ui/index.html](http://localhost:8011/swagger-ui/index.html), and the OpenAPI document is at [localhost:8011/v3/api-docs](http://localhost:8011/v3/api-docs). Backend health is at `/actuator/health`.
+The frontend listens on port `8883`; the backend API listens on port `8881`. Browser login accepts requests from the same frontend address, including HTTPS addresses behind a proxy. Swagger UI is at [localhost:8881/swagger-ui/index.html](http://localhost:8881/swagger-ui/index.html), and the OpenAPI document is at [localhost:8881/v3/api-docs](http://localhost:8881/v3/api-docs). Backend health is at `/actuator/health`.
 
 Development login: `admin` / `local-admin-change-me`. Compose uses the Spring development settings in `application-dev.yml`; no Spring settings are needed in `.env`.
 
-On the VPS, open `http://54.36.182.209:8089` or the configured HTTPS proxy address. Browser session requests use relative `/api` URLs on that same address; the frontend's `/api` proxy reaches the backend by its Compose service name.
+On the VPS, open `http://54.36.182.209:8883` or the configured HTTPS proxy address. Browser session requests use relative `/api` URLs on that same address; the frontend's `/api` proxy reaches the backend by its Compose service name.
 
 To run Java directly:
 
@@ -130,7 +130,9 @@ ZETDC, USD/ZWG products and settlement wallets are seeded in development. The pr
 
 ## Remittances
 
-Send deducts source principal and fee into source-currency settlement and fee wallets. The server obtains the exchange rate from `REMITTANCE_RATES`, for example `USD:BWP=13.500000,ZAR:BWP=0.750000`. Same-currency rate is one. Customers cannot supply an exchange rate. The computed payout amount is stored once.
+For both quote and recording, `amount` is the full cash collection. Charges (`feeAmount`) are included. Leave charges blank for the configured charge or enter zero for no charge. Collecting 50 with charges of 2 posts 48 to settlement and 2 to fee revenue. Only the 48 principal (`sendAmount`) is converted at the currency table rate. The payout is stored when the remittance is recorded.
+
+RBZ reports and exports accept `startDate` and `endDate` in YYYY-MM-DD format. Both dates are inclusive in Harare time.
 
 Payout is staff-controlled, checks the recorded receiver ID, and credits the recorded receiver's wallet or an agent wallet. This endpoint represents an operator-attested payout; it does not verify identity documents with an external service. A payout row lock prevents two operators paying the same remittance. No payout wallet can cross currencies. Destination settlement must be prefunded; the dev seed does not grant it an overdraft. An audited adjustment may represent documented external settlement funding in this MVP.
 
@@ -164,6 +166,6 @@ Compatibility was checked against the [Spring Boot 3.5 system requirements](http
 
 The modern React administration application in `admin/` includes dashboard totals, customer and wallet operations, transactions/reversals, bills, remittances, commissions, users/access, configuration and a read-only audit trail. Browser sessions use HttpOnly refresh cookies and in-memory access tokens. New administration queries enforce staff/corporate scope on the server.
 
-Restart the updated backend, then run `cd admin && npm ci && npm run dev` and open `http://localhost:5173`. Vite proxies API requests to `http://127.0.0.1:8011` by default, preserving the public Host and HTTPS scheme when accessed through a tunnel. The browser always calls the frontend origin and does not need cross-origin access. Set `ADMIN_ORIGIN` on the backend only for additional explicitly trusted origins. Docker Compose uses Nginx to proxy `/api` to `http://backend:8011`; the administration app is served at `http://localhost:8089`.
+Restart the updated backend, then run `cd admin && npm ci && npm run dev` and open `http://localhost:8883`. Vite proxies API requests to `http://127.0.0.1:8881` by default, preserving the public Host and HTTPS scheme when accessed through a tunnel. The browser always calls the frontend origin and does not need cross-origin access. Set `ADMIN_ORIGIN` on the backend only for additional explicitly trusted origins. Docker Compose uses Nginx to proxy `/api` to `http://backend:8881`; the administration app is served at `http://localhost:8883`.
 
 See [administration setup](admin/README.md), [API integration review](docs/admin-integration.md) and [production deployment](docs/admin-deployment.md). Production hosting requires the target server/domain and secrets; no live deployment has been performed.

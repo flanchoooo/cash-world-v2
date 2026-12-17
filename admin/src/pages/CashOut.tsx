@@ -235,12 +235,12 @@ function CashOutSummary({ preview }: { preview: Row }) {
   return (
     <section className="cashout-fx-summary">
       <div>
-        <span>Sender paid</span>
+        <span>Amount before FX</span>
         <strong>
           {String(preview.senderCurrency)} {String(preview.senderAmount)}
         </strong>
         <small>
-          Fee {String(preview.senderFee)} · Total{" "}
+          Charges {String(preview.senderFee)} · Total{" "}
           {String(preview.totalCollected)}
         </small>
       </div>
@@ -254,7 +254,7 @@ function CashOutSummary({ preview }: { preview: Row }) {
           {String(preview.recipientCurrency)} {String(preview.amountToPayOut)}
         </strong>
         <small>
-          Converted fee equivalent {String(preview.recipientCurrency)}{" "}
+          Charges equivalent {String(preview.recipientCurrency)}{" "}
           {String(preview.convertedFee)}
         </small>
       </div>

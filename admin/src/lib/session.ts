@@ -71,6 +71,7 @@ const operationErrors: Record<string, string> = {
     "This wallet is blocked or closed. Activate it before posting.",
   CUSTOMER_BLOCKED: "This customer is not active.",
   INVALID_CURRENCY: "Choose an active currency matching the selected wallet.",
+  INVALID_REMITTANCE_CHARGES: "Charges must be less than the total to collect.",
   INVALID_AMOUNT:
     "Enter a positive amount within the currency's supported decimal places.",
   INVALID_REQUEST: "Check the required fields, formats and amount limits.",

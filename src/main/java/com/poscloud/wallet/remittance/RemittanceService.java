@@ -217,13 +217,19 @@ public class RemittanceService {
     requireAdministrator(Permission.REMITTANCE_SEND);
     var source = currency(r.sourceCurrency());
     var destination = currency(r.destinationCurrency());
-    var amount = Money.amount(r.amount(), source.getDecimalPlaces());
-    var fee = fee(r.feeAmount(), source, amount, currentCustomer());
+    return pricing(r, source, destination);
+  }
+
+  private Quote pricing(Send r, Currency source, Currency destination) {
+    var total = Money.amount(r.amount(), source.getDecimalPlaces());
+    var fee = fee(r.feeAmount(), source, total, currentCustomer());
+    ApiException.require(fee.signum() >= 0 && fee.compareTo(total) < 0, "INVALID_REMITTANCE_CHARGES");
+    // The ledger stores principal and charges separately. Only principal is converted.
+    var amount = total.subtract(fee);
     var rate = rates.rate(source.getCode(), destination.getCode());
     var payout = Money.round(amount.multiply(rate), destination.getDecimalPlaces());
     Money.amount(payout, destination.getDecimalPlaces());
     var convertedFee = Money.round(fee.multiply(rate), destination.getDecimalPlaces());
-    var total = totalToCollect(amount, fee);
     return new Quote(
         source.getCode(),
         amount,
@@ -246,13 +252,13 @@ public class RemittanceService {
           var actor = access.current();
           var source = currency(r.sourceCurrency());
           var destination = currency(r.destinationCurrency());
-          var amount = Money.amount(r.amount(), source.getDecimalPlaces());
-          var fee = fee(r.feeAmount(), source, amount, currentCustomer());
-          var total = totalToCollect(amount, fee);
-          var rate = rates.rate(source.getCode(), destination.getCode());
-          var payout = Money.round(amount.multiply(rate), destination.getDecimalPlaces());
-          Money.amount(payout, destination.getDecimalPlaces());
-          var convertedFee = Money.round(fee.multiply(rate), destination.getDecimalPlaces());
+          var quote = pricing(r, source, destination);
+          var amount = quote.sendAmount();
+          var fee = quote.feeAmount();
+          var total = quote.totalToCollect();
+          var rate = quote.exchangeRate();
+          var payout = quote.recipientReceives();
+          var convertedFee = quote.convertedFeeAmount();
           var proof = decodeProof(r.proofOfPayment());
 
           var metadata =

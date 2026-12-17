@@ -30,7 +30,7 @@ import {
   type Session,
   type User,
 } from "./lib/session";
-import { adminRoles, canAccess, roleNames, workspaces } from "./lib/workspaces";
+import { adminRoles, canAccess, roleNames, remittanceWorkspaces, workspaces } from "./lib/workspaces";
 import { Brand } from "./components/Brand";
 import { Dialog } from "./components/Dialog";
 import { Login } from "./pages/Login";
@@ -132,10 +132,8 @@ function Shell({ session }: { session: Session }) {
   });
   const currentSession = { ...session, user: identity.data ?? session.user };
   const user = currentSession.user;
-  const allowed = workspaces.filter((w) => canAccess(w.id, user));
-  const mobileTabs = ["overview", "wallets", "remittances", "cash-out"]
-    .map((id) => allowed.find((w) => w.id === id))
-    .filter((w): w is (typeof workspaces)[number] => !!w);
+  const allowed = remittanceWorkspaces.filter((w) => canAccess(w.id, user));
+  const mobileTabs = allowed;
   const activeId = location.pathname.split("/")[1] || "overview";
   const customerNumber =
     activeId === "customers" ? location.pathname.split("/")[2] : undefined;
@@ -343,15 +341,7 @@ function Shell({ session }: { session: Session }) {
               restricted
             />
           ) : activeId === "overview" ? (
-            <>
-              <Overview
-                summary={<BankingSummary />}
-                session={currentSession}
-                remaining={remaining}
-                connected={!!identity.data && !identity.isError}
-                onProfile={() => setProfile(true)}
-              />
-            </>
+            <Overview items={allowed} summary={<BankingSummary />} />
           ) : active ? (
             activeId === "customers" && customerNumber ? (
               <CustomerProfile customerNumber={customerNumber} user={user} />

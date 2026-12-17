@@ -3972,3 +3972,13 @@ dd {
     background: #fff;
   }
 }
+
+.remittance-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.remittance-actions .report-type-card {
+  text-decoration: none;
+}

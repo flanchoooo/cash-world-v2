@@ -93,7 +93,13 @@ describe("financial operation review", () => {
 
   it("shows the calculated quote before confirming a remittance", async () => {
     vi.mocked(api)
-      .mockResolvedValueOnce({ feeAmount: "2.00", totalToCollect: "22.00" })
+      .mockResolvedValueOnce({
+        feeAmount: "2.00",
+        totalToCollect: "20.00",
+        sendAmount: "18.00",
+        destinationCurrency: "ZAR",
+        recipientReceives: "324.00",
+      })
       .mockResolvedValueOnce({
         status: "AVAILABLE_FOR_PAYOUT",
         remittanceReference: "REM-1",
@@ -125,7 +131,11 @@ describe("financial operation review", () => {
     const u = userEvent.setup();
     await u.type(screen.getByLabelText("Amount"), "20");
     await u.click(screen.getByRole("button", { name: "Review" }));
-    expect(await screen.findByText("22.00")).toBeInTheDocument();
+    expect(await screen.findByText("20.00")).toBeInTheDocument();
+    expect(screen.getByText("18.00")).toBeInTheDocument();
+    expect(
+      screen.getByText("Recipient receives ZAR 324.00"),
+    ).toBeInTheDocument();
     expect(api).toHaveBeenNthCalledWith(
       1,
       "/api/remittances/quote",

@@ -35,7 +35,7 @@ export const workspaces = [
     icon: LayoutDashboard,
     group: "Workspace",
     roles: adminRoles,
-    description: "Your administration workspace, access and session details.",
+    description: "Remittance collections, charges and payouts.",
     stage: 4,
     permission: "OVERVIEW_VIEW",
   },
@@ -75,7 +75,7 @@ export const workspaces = [
     icon: Globe2,
     group: "Payments",
     roles: adminRoles,
-    description: "Manage remittance sends and payout operations.",
+    description: "Record a remittance or review existing orders.",
     stage: 4,
     permission: "REMITTANCES_VIEW",
   },
@@ -171,6 +171,9 @@ export const workspaces = [
   },
 ] as const;
 export type Workspace = (typeof workspaces)[number];
+export const remittanceWorkspaces = workspaces.filter((w) =>
+  ["overview", "remittances", "cash-out", "remittance-reports"].includes(w.id),
+);
 export function canAccess(id: string, roleOrUser: Role | User) {
   const workspace = workspaces.find((w) => w.id === id);
   if (!workspace) return false;

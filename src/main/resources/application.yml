@@ -22,7 +22,7 @@ spring:
     deserialization:
       fail-on-unknown-properties: true
 server:
-  port: ${SERVER_PORT:8011}
+  port: ${SERVER_PORT:8881}
   error:
     include-message: never
   shutdown: graceful

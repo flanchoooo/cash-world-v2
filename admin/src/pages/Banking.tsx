@@ -74,9 +74,10 @@ const columns: Record<string, [string, string][]> = {
   ],
   remittances: [
     ["receiverName", "Receiver"],
-    ["sourceCurrency", "Send currency"],
-    ["sendAmount", "Send amount"],
-    ["feeAmount", "Fee"],
+    ["sourceCurrency", "Sender currency"],
+    ["totalCollected", "Total collected"],
+    ["sendAmount", "Amount before FX"],
+    ["feeAmount", "Charges"],
     ["exchangeRate", "Exchange rate"],
     ["destinationCurrency", "Payout currency"],
     ["payoutAmount", "Payout"],
@@ -311,17 +312,20 @@ export function Banking({ resource, user }: { resource: string; user: User }) {
   }
   function remit() {
     start({
-      title: "Send remittance",
+      title: "Record remittance",
       path: "/api/remittances/send",
       quotePath: "/api/remittances/quote",
       financial: true,
       fullPage: true,
-      note: "Enter the cash remittance details. Leave the fee override blank to use the automatically calculated fee.",
+      note: "Charges are deducted from the total before conversion. Leave Charges blank to use the configured rate.",
       fields: [
         choice("sourceCurrency", "Sender currency", currencies),
         choice("destinationCurrency", "Destination currency", currencies),
-        money("amount", "Amount to send"),
-        money("feeAmount", "Fee override", false),
+        money("amount", "Total to collect"),
+        money("feeAmount", "Charges", false, {
+          pattern: "[0-9]{1,15}(\\.[0-9]{1,4})?",
+          title: "Enter zero or a positive charge with up to four decimal places.",
+        }),
         field("senderMobile", "Sender mobile", {
           maxLength: 40,
           help: "Saved sender details will fill automatically.",
@@ -371,9 +375,9 @@ export function Banking({ resource, user }: { resource: string; user: User }) {
       shareText: (row, receiptUrl) =>
         [
           `Hello ${row.senderName}, your remittance to ${row.receiverName} has been recorded successfully.`,
-          `Amount sent: ${row.sendAmount} ${row.senderCurrency}. Fee: ${row.feeAmount} ${row.senderCurrency}. Total paid: ${row.totalCollected} ${row.senderCurrency}.`,
+          `Amount before FX: ${row.sendAmount} ${row.senderCurrency}. Charges: ${row.feeAmount} ${row.senderCurrency}. Total paid: ${row.totalCollected} ${row.senderCurrency}.`,
           row.senderCurrency !== row.destinationCurrency
-            ? `Converted fee equivalent: ${row.destinationFeeAmount} ${row.destinationCurrency}. Exchange rate: ${row.exchangeRate}.`
+            ? `Charges equivalent: ${row.destinationFeeAmount} ${row.destinationCurrency}. Exchange rate: ${row.exchangeRate}.`
             : null,
           `The recipient will receive ${row.payoutAmount} ${row.destinationCurrency}.`,
           `Transaction reference: ${row.remittanceReference}.`,
@@ -468,7 +472,7 @@ export function Banking({ resource, user }: { resource: string; user: User }) {
             onClick={remit}
             disabled={!catalog.data}
           >
-            Send remittance
+            Record remittance
           </button>
         )}
       </div>
@@ -617,7 +621,7 @@ export function Banking({ resource, user }: { resource: string; user: User }) {
                       ["transactionType", "Type"],
                       ["currency", "Currency"],
                       ["faceValue", "Amount"],
-                      ["feeAmount", "Fee"],
+                      ["feeAmount", "Charges"],
                       ["status", "Status"],
                       ["createdAt", "Date"],
                     ]}
